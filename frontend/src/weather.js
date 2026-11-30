@@ -39,6 +39,22 @@ export function localTime(timestamp, timezone, options = { hour: "numeric", minu
 
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
+export async function locateCity(latitude, longitude) {
+    const url = new URL("https://api.bigdatacloud.net/data/reverse-geocode-client");
+    url.search = new URLSearchParams({ latitude, longitude, localityLanguage: "en" });
+    const response = await fetch(url, {
+        credentials: "omit",
+        referrerPolicy: "no-referrer",
+        signal: AbortSignal.timeout(3000)
+    });
+    if (!response.ok) return null;
+
+    const result = await response.json();
+    if (result.lookupSource !== "coordinates") return null;
+    const name = result.city || result.locality;
+    return name ? { name, region: result.principalSubdivision, country: result.countryName } : null;
+}
+
 export async function request(path, params, signal) {
     const query = params ? `?${new URLSearchParams(params)}` : "";
     const response = await fetch(`${base}/${path}${query}`, { signal });

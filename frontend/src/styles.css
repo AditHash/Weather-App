@@ -199,7 +199,7 @@ main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 .preference-row select { max-width: 52%; padding: 6px; color: var(--primary); border: 1px solid var(--border); border-radius: 7px; background: #f5f8fc; }
 .preference-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
 .preference-row small { display: block; color: var(--muted); }
-footer { display: flex; gap: 13px; padding: 4px 0; font-size: .75rem; color: var(--muted); }
+footer { display: flex; flex-wrap: wrap; gap: 13px; padding: 4px 0; font-size: .75rem; color: var(--muted); }
 
 @media (max-width: 1079px) {
     .shell { grid-template-columns: minmax(0, 1fr); width: min(900px, 100%); padding-bottom: 94px; }

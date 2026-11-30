@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Bell, BellRing, CloudSun, Crosshair, MapPin, Radar as RadarIcon, Search, X } from "lucide-react";
 import { DailyForecast, getAdvisories, HourlyForecast, Metrics, OutdoorWindows, WeatherHero, WeatherIcon } from "./Forecast.jsx";
 import Radar from "./Radar.jsx";
-import { conditionFor, degrees, readStorage, request, saveStorage } from "./weather.js";
+import { conditionFor, degrees, locateCity, readStorage, request, saveStorage } from "./weather.js";
 
 const home = { id: "5391959", name: "San Francisco", region: "California", country: "United States", latitude: 37.7749, longitude: -122.4194 };
 const defaults = { temperature: "C", wind: "km/h", effects: true, rain: true, windAlert: true, storm: true };
@@ -109,7 +109,7 @@ function SelectedPlace({ place, data, unit, saved, onSave }) {
     return <section className="panel selected-place">
         <div>
             <span>{place.current ? "Current location" : "Selected location"}</span>
-            <h2>{place.current ? "Near you" : place.name}</h2>
+            <h2>{place.name}</h2>
         </div>
         {reading && <div className="selected-reading">
             <WeatherIcon condition={conditionFor(reading.weather_code, reading.is_day)} />
@@ -165,9 +165,14 @@ export default function App() {
     const [weatherError, setWeatherError] = useState("");
     const [locationError, setLocationError] = useState("");
     const [locating, setLocating] = useState(false);
+    const locationAttempt = useRef(0);
     const [reload, setReload] = useState(0);
     const [wide, setWide] = useState(() => matchMedia("(min-width: 1080px)").matches);
     const [permission, setPermission] = useState(() => typeof Notification === "undefined" ? "unavailable" : Notification.permission);
+
+    useEffect(() => {
+        saveStorage("locations", places);
+    }, [places]);
 
     useEffect(() => {
         const update = () => { setPage(activePage()); window.scrollTo(0, 0); };
@@ -250,6 +255,8 @@ export default function App() {
     }, [data, permission, place, settings]);
 
     function choose(place) {
+        locationAttempt.current += 1;
+        setLocating(false);
         setPlace(place);
         setLocationError("");
         saveStorage("place", place);
@@ -267,28 +274,31 @@ export default function App() {
             return;
         }
         setLocating(true);
-        navigator.geolocation.getCurrentPosition(({ coords }) => {
-            setLocating(false);
+        const attempt = ++locationAttempt.current;
+        navigator.geolocation.getCurrentPosition(async ({ coords }) => {
+            if (attempt !== locationAttempt.current) return;
             const { latitude, longitude } = coords;
-            choose({ id: `gps:${latitude.toFixed(3)},${longitude.toFixed(3)}`, name: "Current location", current: true, latitude, longitude });
+            const id = `gps:${latitude.toFixed(3)},${longitude.toFixed(3)}`;
+            const locality = await locateCity(latitude, longitude).catch(() => null);
+            if (attempt !== locationAttempt.current) return;
+            const knownName = place.id === id ? place.name : "Current location";
+            const next = { id, name: knownName, current: true, latitude, longitude, ...locality };
+            if (locality) setPlaces((saved) => saved.map((entry) => entry.id === id ? { ...entry, ...locality } : entry));
+            choose(next);
         }, (error) => {
+            if (attempt !== locationAttempt.current) return;
             setLocating(false);
             setLocationError(error.code === 1 ? "Location access denied." : "Couldn’t determine your location.");
         }, { timeout: 10_000, maximumAge: 60_000 });
     }
 
-    function updatePlaces(next) {
-        setPlaces(next);
-        saveStorage("locations", next);
-    }
-
     function removePlace(id) {
-        updatePlaces(places.filter((place) => place.id !== id));
+        setPlaces((saved) => saved.filter((place) => place.id !== id));
     }
 
     const placeProps = { places, selected: place, onSelect: choose, onRemove: removePlace, readings, unit: settings.temperature };
     const saved = places.some(({ id }) => place.id === id);
-    const toggleSaved = () => saved ? removePlace(place.id) : updatePlaces([...places, place]);
+    const toggleSaved = () => saved ? removePlace(place.id) : setPlaces((current) => [...current, place]);
     const locationButton = <button className="location-button" onClick={useLocation} disabled={locating}>
         <Crosshair size={17} /> {locating ? "Locating…" : "Use my location"}
     </button>;
@@ -345,7 +355,9 @@ export default function App() {
                     </div>
                     {data && page === "home" && wide && <Metrics data={data} settings={settings} />}
                 </>}
-                <footer><a href="https://open-meteo.com/">Open-Meteo</a><a href="https://www.rainviewer.com/">RainViewer</a></footer>
+                <footer><a href="https://open-meteo.com/">Open-Meteo</a><a href="https://www.rainviewer.com/">RainViewer</a>
+                    {place.current && <a href="https://www.bigdatacloud.com/geocoding-apis/free-reverse-geocode-to-city-api">Location names by BigDataCloud</a>}
+                </footer>
             </main>
         </div>
         <div className="mobile-nav"><Navigation active={page} /></div>
