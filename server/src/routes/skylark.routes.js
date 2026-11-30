@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { nearbyCity } from "../services/nearbyCity.js";
 
 const router = Router();
 const forecastHost = "https://api.open-meteo.com/v1/forecast";
@@ -35,6 +36,16 @@ function coordinate(value, limit) {
 }
 
 const currentFields = "temperature_2m,is_day,weather_code";
+
+router.get("/nearby", (req, res) => {
+    const latitude = coordinate(req.query.lat, 90);
+    const longitude = coordinate(req.query.lon, 180);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        return res.status(400).json({ error: "Valid latitude and longitude are required." });
+    }
+
+    res.json({ city: nearbyCity(latitude, longitude) });
+});
 
 router.get("/readings", async (req, res) => {
     const points = typeof req.query.points === "string" ? req.query.points.split(";") : [];

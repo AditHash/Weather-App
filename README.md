@@ -10,6 +10,8 @@ React and Express dashboard for current conditions, hourly weather, ten-day fore
 
 Select **Use my location** in the header. Skylark rounds GPS coordinates before sharing them with providers or saving them in your browser. Use **Preferences → Clear GPS location** to remove stored GPS locations.
 
+When a precise place name is unavailable, Skylark shows a nearby city using a reduced [GeoNames cities dataset](https://www.geonames.org/export/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
 ## Run locally
 
 Use Node.js 22.12+ and run these commands in separate terminals.
