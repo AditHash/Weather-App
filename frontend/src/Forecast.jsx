@@ -34,7 +34,7 @@ export function WeatherHero({ place, data, settings, saved, onSave }) {
         <div className="hero-content">
             <div className="hero-top">
                 <div><span className="eyebrow"><MapPin size={14} /> {place.current ? "Current location" : place.region || place.country || "Current conditions"}</span>
-                    <h1>{place.name}</h1></div>
+                    <h1>{place.current && place.name === "Current location" ? "Weather near you" : place.name}</h1></div>
                 <button className="hero-save icon-button" aria-label={saved ? "Remove saved location" : "Save location"} aria-pressed={saved} onClick={onSave}>
                     <Star fill={saved ? "currentColor" : "none"} />
                 </button>

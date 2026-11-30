@@ -214,6 +214,23 @@ export default function App() {
     }, [place]);
 
     useEffect(() => {
+        if (!place.current || place.name !== "Current location") return undefined;
+        const controller = new AbortController();
+        request("nearby", { lat: place.latitude, lon: place.longitude }, controller.signal)
+            .then(({ city }) => {
+                if (!city || controller.signal.aborted) return;
+                const label = { name: `Near ${city.name}`, country: city.country };
+                setPlace((active) => active.id === place.id && active.name === "Current location"
+                    ? { ...active, ...label } : active);
+                setPlaces((saved) => saved.some((entry) => entry.id === place.id && entry.name === "Current location")
+                    ? saved.map((entry) => entry.id === place.id && entry.name === "Current location" ? { ...entry, ...label } : entry)
+                    : saved);
+            })
+            .catch(() => {});
+        return () => controller.abort();
+    }, [place]);
+
+    useEffect(() => {
         const update = () => { setPage(activePage()); window.scrollTo(0, 0); };
         const media = matchMedia("(min-width: 1080px)");
         const resize = (event) => setWide(event.matches);
@@ -238,7 +255,7 @@ export default function App() {
         refresh();
         const timer = setInterval(refresh, 600_000);
         return () => { controller.abort(); clearInterval(timer); };
-    }, [place, reload]);
+    }, [place.id, place.latitude, place.longitude, reload]);
 
     useEffect(() => {
         if (!places.length) return undefined;
@@ -428,6 +445,7 @@ export default function App() {
                 </>}
                 <footer><a href="https://open-meteo.com/">Open-Meteo</a><a href="https://www.rainviewer.com/">RainViewer</a>
                     {place.current && <a href="https://www.bigdatacloud.com/geocoding-apis/free-reverse-geocode-to-city-api">Location names by BigDataCloud</a>}
+                    {place.current && place.name.startsWith("Near ") && <a href="https://www.geonames.org/">Nearby city data by GeoNames</a>}
                 </footer>
             </main>
         </div>

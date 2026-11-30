@@ -45,13 +45,14 @@ export async function locateCity(latitude, longitude) {
     const response = await fetch(url, {
         credentials: "omit",
         referrerPolicy: "no-referrer",
-        signal: AbortSignal.timeout(3000)
+        signal: AbortSignal.timeout(4500)
     });
     if (!response.ok) return null;
 
     const result = await response.json();
-    if (result.lookupSource !== "coordinates") return null;
-    const name = result.city || result.locality;
+    const source = result.lookupSource?.toLowerCase().replace(/[\s-]/g, "");
+    if (source !== "coordinates" && source !== "reversegeocoding") return null;
+    const name = result.city?.trim() || result.locality?.trim();
     return name ? { name, region: result.principalSubdivision, country: result.countryName } : null;
 }
 
