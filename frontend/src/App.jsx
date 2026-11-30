@@ -352,10 +352,6 @@ export default function App() {
     const placeProps = { places, selected: place, onSelect: choose, onRemove: removePlace, readings, unit: settings.temperature };
     const saved = places.some(({ id }) => place.id === id);
     const toggleSaved = () => saved ? removePlace(place.id) : setPlaces((current) => [...current, place]);
-    const locationButton = <button className="location-button" onClick={useLocation} disabled={locating}>
-        <Crosshair size={17} /> {locating ? "Locating…" : "Use my location"}
-    </button>;
-
     return <>
         <dialog className="location-dialog" ref={locationDialog} aria-labelledby="location-dialog-title" aria-describedby="location-dialog-detail">
             <h2 id="location-dialog-title">Use your location?</h2>
@@ -372,8 +368,10 @@ export default function App() {
         <header className="app-header">
             <div className="header-inner">
                 <a className="brand" href="#home"><span><CloudSun size={23} /></span>Skylark</a>
-                <div className="header-search"><CitySearch onSelect={choose} />{locationButton}</div>
-                {page !== "locations" && <button className="icon-button mobile-gps" aria-label="Use my location" disabled={locating} onClick={useLocation}><Crosshair size={19} /></button>}
+                <div className="header-search"><CitySearch onSelect={choose} /></div>
+                <button className="primary-button header-location" type="button" onClick={useLocation} disabled={locating} aria-busy={locating}>
+                    <Crosshair size={17} aria-hidden="true" /> {locating ? "Locating…" : "Use my location"}
+                </button>
                 <a className="icon-button header-bell" href="#settings" aria-label="Alerts and preferences"><Bell size={21} /></a>
             </div>
         </header>
@@ -389,7 +387,7 @@ export default function App() {
                 </p>}
                 {page === "locations" ? <>
                     <h1 className="screen-title">Locations</h1>
-                    <section className="panel mobile-search"><CitySearch onSelect={choose} />{locationButton}</section>
+                    <section className="panel mobile-search"><CitySearch onSelect={choose} /></section>
                     <SelectedPlace place={place} data={data} unit={settings.temperature} saved={saved} onSave={toggleSaved} />
                     <SavedPlaces {...placeProps} expanded />
                 </> : page === "settings" ? <>

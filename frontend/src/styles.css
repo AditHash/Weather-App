@@ -59,6 +59,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .location-button:hover, .text-button:hover, .text-button[aria-pressed="true"] { background: #e8f1fb; }
 .primary-button { background: var(--primary); color: white; border-color: var(--primary); }
+.header-location { flex: 0 0 auto; min-height: 44px; }
+.header-location:hover:not(:disabled) { background: var(--cerulean); }
 
 .city-search { position: relative; min-width: 0; }
 .city-search form { display: flex; align-items: center; gap: 9px; color: var(--muted); border: 1px solid var(--border); padding: 0 11px; border-radius: 10px; background: #f6f8fc; }
@@ -79,7 +81,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .navigation { display: grid; gap: 5px; }
 .navigation a { display: flex; align-items: center; gap: 11px; min-height: 44px; padding: 8px 12px; color: var(--muted); text-decoration: none; font-weight: 600; border-radius: 10px; }
 .navigation a[aria-current], .navigation a:hover { color: var(--primary); background: #e5eef9; }
-.mobile-nav, .mobile-search, .mobile-gps { display: none; }
+.mobile-nav, .mobile-search { display: none; }
 main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 .screen-title { color: var(--primary); font: 800 clamp(24px, 4vw, 35px) var(--display); }
 .panel { min-width: 0; border: 1px solid var(--border); background: var(--surface); padding: 17px; border-radius: 15px; }
@@ -217,11 +219,12 @@ footer { display: flex; flex-wrap: wrap; gap: 13px; padding: 4px 0; font-size: .
 }
 
 @media (max-width: 600px) {
-    .header-inner { min-height: 59px; padding: 8px 13px; gap: 10px; justify-content: space-between; }
+    .header-inner { min-height: 60px; padding: 8px 12px; gap: 8px; }
+    .brand { font-size: 20px; gap: 6px; }
+    .brand > span { width: 34px; height: 34px; }
     .header-search { display: none; }
-    .mobile-gps { display: inline-grid; margin-left: auto; }
-    .mobile-search { display: grid; gap: 9px; }
-    .mobile-search .location-button { justify-self: start; }
+    .header-location { margin-left: auto; padding: 8px 10px; gap: 6px; font-size: .8rem; }
+    .mobile-search { display: block; }
     .shell { padding: 13px 12px 82px; }
     .panel { padding: 13px; }
     .hero-content { padding: 17px; }
@@ -234,4 +237,9 @@ footer { display: flex; flex-wrap: wrap; gap: 13px; padding: 4px 0; font-size: .
 
 @media (prefers-reduced-motion: reduce) {
     .weather-hero .atmosphere *, .weather-hero .atmosphere::before, .weather-hero .atmosphere::after, .hero-reading > .weather-icon { animation: none; }
+}
+
+@media (max-width: 360px) {
+    .brand > span { display: none; }
+    .header-location { padding-inline: 7px; }
 }
