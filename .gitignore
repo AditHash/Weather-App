@@ -11,3 +11,5 @@ coverage/
 /*.md
 /docs/
 /tasks/
+/stitch_atmospheric_weather_forecast_app.zip
+*:Zone.Identifier
