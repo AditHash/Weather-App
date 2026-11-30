@@ -86,8 +86,8 @@ function getDailyForecast(entries, timezoneOffset = 0) {
     return Array.from(days.entries()).slice(0, 5);
 }
 
-function formatDay(dateKey, index) {
-    if (index === 0) return "Today";
+function formatDay(dateKey, today) {
+    if (dateKey === today) return "Today";
     return new Intl.DateTimeFormat("en", {
         weekday: "short",
         timeZone: "UTC"
@@ -218,7 +218,13 @@ function App() {
             : [...current, activeCity]);
     }
 
-    const dailyForecast = getDailyForecast(forecast, weather?.timezone || 0);
+    const timezone = weather?.timezone ?? 0;
+    const today = new Date(Date.now() + timezone * 1000).toISOString().slice(0, 10);
+    const dailyForecast = getDailyForecast(forecast, timezone);
+    const nextReadings = forecast.slice(0, 8);
+    const sky = weather?.icon?.endsWith("n") ? "night"
+        : /^(09|10|11)/.test(weather?.icon ?? "") ? "rain"
+        : "day";
 
     return (
         <div className="app-shell">
@@ -292,7 +298,7 @@ function App() {
                     </div>
                 )}
 
-                <section className="current-card" aria-label="Current weather">
+                <section className="current-card" data-sky={sky} aria-label="Current weather">
                     {loading && !weather ? (
                         <div className="loading-state"><span className="large-spinner" />Loading current weather…</div>
                     ) : weather ? (
@@ -342,6 +348,28 @@ function App() {
                     ) : null}
                 </section>
 
+                {nextReadings.length > 0 && (
+                    <section className="short-forecast" aria-labelledby="short-forecast-title">
+                        <h2 id="short-forecast-title">Next 24 hours{!weather && " (UTC)"}</h2>
+                        <ul className="short-forecast-list" tabIndex={0} aria-label="Forecast in three-hour steps">
+                            {nextReadings.map((entry) => {
+                                const condition = entry.weather[0];
+                                const rainChance = Math.round(entry.pop * 100);
+
+                                return (
+                                    <li key={entry.dt} className="short-forecast-reading">
+                                        <span>{formatClock(entry.dt, timezone)}</span>
+                                        <WeatherIcon icon={condition?.icon} size={32} />
+                                        <strong>{Math.round(entry.main.temp)}°</strong>
+                                        <span className="short-forecast-condition">{condition?.main}</span>
+                                        {rainChance > 0 && <span className="rain-chance">{rainChance}% precip.</span>}
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
+                )}
+
                 <section className="forecast-section" aria-label="Five-day forecast">
                     <div className="section-heading">
                         <h2>Five-day forecast</h2>
@@ -351,9 +379,9 @@ function App() {
                         <div className="forecast-loading">Gathering the next few days…</div>
                     ) : dailyForecast.length > 0 ? (
                         <div className="forecast-grid">
-                            {dailyForecast.map(([date, day], index) => (
-                                <article className={`forecast-card ${index === 0 ? "forecast-card-today" : ""}`} key={date}>
-                                    <p className="forecast-day">{formatDay(date, index)}</p>
+                            {dailyForecast.map(([date, day]) => (
+                                <article className={`forecast-card ${date === today ? "forecast-card-today" : ""}`} key={date}>
+                                    <p className="forecast-day">{formatDay(date, today)}</p>
                                     <span className="forecast-symbol"><WeatherIcon icon={day.entry.weather[0]?.icon} size={34} /></span>
                                     <p className="forecast-condition">{day.entry.weather[0]?.main || "Forecast"}</p>
                                     <div className="forecast-temps"><strong>{Math.round(day.high)}°</strong><span>{Math.round(day.low)}°</span></div>
