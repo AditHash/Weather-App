@@ -13,21 +13,45 @@ async function requestJson(path, signal) {
     return body;
 }
 
-function weatherSymbol(icon = "") {
+function WeatherIcon({ icon = "", size = 42 }) {
     const code = icon.slice(0, 2);
-    const symbols = {
-        "01": "☀️",
-        "02": "🌤️",
-        "03": "⛅",
-        "04": "☁️",
-        "09": "🌧️",
-        10: "🌦️",
-        11: "⛈️",
-        13: "❄️",
-        50: "🌫️"
+    let artwork;
+
+    if (code === "01") {
+        artwork = <><circle cx="32" cy="32" r="10" /><path d="M32 5v9m0 36v9M5 32h9m36 0h9M13 13l7 7m24 24 7 7m0-38-7 7m-24 24-7 7" /></>;
+    } else if (code === "02") {
+        artwork = <><circle cx="23" cy="22" r="8" /><path d="M23 7v4m0 22v4M8 22h4m22 0h4m-26-11 3 3m16 16 3 3m0-22-3 3m-16 16-3 3M18 47h29a9 9 0 0 0 0-18 14 14 0 0 0-26-2 10 10 0 0 0-3 20Z" /></>;
+    } else if (code === "03" || code === "04") {
+        artwork = <><path d="M15 43h32a10 10 0 0 0 0-20 15 15 0 0 0-28-2 11 11 0 0 0-4 22Z" />{code === "04" && <path d="M12 51h33" />}</>;
+    } else if (code === "09" || code === "10") {
+        artwork = <><path d="M15 36h32a10 10 0 0 0 0-20 15 15 0 0 0-28-2 11 11 0 0 0-4 22Z" /><path d="m22 43-3 7m15-7-3 7m15-7-3 7" /></>;
+    } else if (code === "11") {
+        artwork = <><path d="M15 35h32a10 10 0 0 0 0-20 15 15 0 0 0-28-2 11 11 0 0 0-4 22Z" /><path d="m34 34-8 12h8l-3 11 12-16h-9l4-7" /></>;
+    } else if (code === "13") {
+        artwork = <><path d="M32 9v46m-20-35 40 24m0-24L12 44m14-29 6 6 6-6m-12 31 6-6 6 6m14-22-8 1 2-8m-34 8 8 1-2-8m34 30-8-1 2 8m-34-8 8-1-2 8" /></>;
+    } else if (code === "50") {
+        artwork = <><path d="M12 21h40M7 32h43M13 43h39" /><path d="m15 16 5 5-5 5m20 1 5 5-5 5m-18 1 5 5-5 5" /></>;
+    } else {
+        artwork = <><circle cx="32" cy="32" r="10" /><path d="M32 5v9m0 36v9M5 32h9m36 0h9M13 13l7 7m24 24 7 7m0-38-7 7m-24 24-7 7" /></>;
+    }
+
+    return <svg className="weather-svg" width={size} height={size} viewBox="0 0 64 64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{artwork}</svg>;
+}
+
+function UiIcon({ name, size = 18 }) {
+    const paths = {
+        search: <><circle cx="10.8" cy="10.8" r="6.4" /><path d="m16 16 4.5 4.5" /></>,
+        pin: <><path d="M19 10.2c0 5.2-7 11.2-7 11.2S5 15.4 5 10.2a7 7 0 1 1 14 0Z" /><circle cx="12" cy="10" r="2.2" /></>,
+        arrow: <><path d="M7 17 17 7M8 7h9v9" /></>,
+        sunrise: <><path d="M4 19h16M6 15a6 6 0 0 1 12 0M12 3v3m-8 1 2 2m12-2-2 2" /><path d="m9 12 3-3 3 3" /></>,
+        sunset: <><path d="M4 19h16M6 15a6 6 0 0 1 12 0M12 3v3m-8 1 2 2m12-2-2 2" /><path d="m9 11 3 3 3-3" /></>,
+        humidity: <><path d="M12 3c-2.5 4-6 7.4-6 11a6 6 0 0 0 12 0c0-3.6-3.5-7-6-11Z" /><path d="M9 15a3 3 0 0 0 3 3" /></>,
+        wind: <><path d="M3 8h12a3 3 0 1 0-3-3M3 12h17a3 3 0 1 1-3 3M3 16h10a3 3 0 1 1-3 3" /></>,
+        visibility: <><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z" /><circle cx="12" cy="12" r="2.5" /></>,
+        pressure: <><path d="M4 17a8 8 0 1 1 16 0" /><path d="m12 13 4-4M5 17h14" /><circle cx="12" cy="13" r="1" /></>
     };
 
-    return symbols[code] || "🌤️";
+    return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
 
 function formatClock(timestamp, timezoneOffset) {
@@ -219,7 +243,7 @@ function App() {
                     <form className="search-form" onSubmit={handleSubmit}>
                         <label className="search-label" htmlFor="city-search">Find a place</label>
                         <div className="search-control">
-                            <span className="search-icon" aria-hidden="true">⌕</span>
+                            <span className="search-icon"><UiIcon name="search" size={18} /></span>
                             <input
                                 id="city-search"
                                 value={query}
@@ -244,9 +268,9 @@ function App() {
                                 {suggestions.map((suggestion) => (
                                     <li key={`${suggestion.latitude}-${suggestion.longitude}`} role="option" aria-selected="false">
                                         <button type="button" onMouseDown={() => handleSuggestion(suggestion)}>
-                                            <span className="suggestion-pin" aria-hidden="true">⌖</span>
+                                            <span className="suggestion-pin"><UiIcon name="pin" size={16} /></span>
                                             <span>{suggestionLabel(suggestion)}</span>
-                                            <span className="suggestion-arrow" aria-hidden="true">↗</span>
+                                            <span className="suggestion-arrow"><UiIcon name="arrow" size={14} /></span>
                                         </button>
                                     </li>
                                 ))}
@@ -286,7 +310,7 @@ function App() {
                             <div className="current-main">
                                 <div className="current-heading">
                                     <div className="location-line">
-                                        <span className="location-icon" aria-hidden="true">⌖</span>
+                                        <span className="location-icon"><UiIcon name="pin" size={19} /></span>
                                         <div>
                                             <h2>{weather.city}</h2>
                                             <p>{weather.country} <span className="location-separator">·</span> Current weather</p>
@@ -307,7 +331,7 @@ function App() {
                                 <div className="temperature-row">
                                     <div className="temperature">{Math.round(weather.temperature)}<span>°</span></div>
                                     <div className="condition-block">
-                                        <span className="condition-symbol" aria-hidden="true">{weatherSymbol(weather.icon)}</span>
+                                        <span className="condition-symbol"><WeatherIcon icon={weather.icon} size={48} /></span>
                                         <div>
                                             <p className="condition-name">{weather.condition}</p>
                                             <p className="condition-description">{weather.description}</p>
@@ -320,8 +344,8 @@ function App() {
                                 <div className="daylight-card">
                                     <p className="mini-label">DAYLIGHT</p>
                                     <div className="daylight-times">
-                                        <div><span className="sunrise-icon">↑</span><span><small>Sunrise</small><strong>{formatClock(weather.sunrise, weather.timezone)}</strong></span></div>
-                                        <div><span className="sunset-icon">↓</span><span><small>Sunset</small><strong>{formatClock(weather.sunset, weather.timezone)}</strong></span></div>
+                                        <div><span className="sunrise-icon"><UiIcon name="sunrise" size={19} /></span><span><small>Sunrise</small><strong>{formatClock(weather.sunrise, weather.timezone)}</strong></span></div>
+                                        <div><span className="sunset-icon"><UiIcon name="sunset" size={19} /></span><span><small>Sunset</small><strong>{formatClock(weather.sunset, weather.timezone)}</strong></span></div>
                                     </div>
                                 </div>
                                 <p className="updated-note">Local time <strong>{new Intl.DateTimeFormat("en", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(new Date((Date.now() / 1000 + weather.timezone) * 1000))}</strong></p>
@@ -339,10 +363,10 @@ function App() {
                             <span className="section-caption">A few things worth knowing</span>
                         </div>
                         <div className="detail-grid">
-                            <DetailCard icon="◌" label="Humidity" value={`${weather.humidity}%`} note="Moisture in the air" />
-                            <DetailCard icon="↗" label="Wind" value={`${weather.windSpeed} m/s`} note={`${weather.windDirection ?? "—"}° direction`} />
-                            <DetailCard icon="◉" label="Visibility" value={`${(weather.visibility / 1000).toFixed(1)} km`} note="Horizontal range" />
-                            <DetailCard icon="⌁" label="Pressure" value={`${weather.pressure} hPa`} note={`${weather.cloudCoverage}% cloud cover`} />
+                            <DetailCard icon="humidity" label="Humidity" value={`${weather.humidity}%`} note="Moisture in the air" />
+                            <DetailCard icon="wind" label="Wind" value={`${weather.windSpeed} m/s`} note={`${weather.windDirection ?? "—"}° direction`} />
+                            <DetailCard icon="visibility" label="Visibility" value={`${(weather.visibility / 1000).toFixed(1)} km`} note="Horizontal range" />
+                            <DetailCard icon="pressure" label="Pressure" value={`${weather.pressure} hPa`} note={`${weather.cloudCoverage}% cloud cover`} />
                         </div>
                     </section>
                 )}
@@ -360,7 +384,7 @@ function App() {
                             {dailyForecast.map(([date, day], index) => (
                                 <article className={`forecast-card ${index === 0 ? "forecast-card-today" : ""}`} key={date}>
                                     <p className="forecast-day">{formatDay(date, index)}</p>
-                                    <span className="forecast-symbol" aria-hidden="true">{weatherSymbol(day.entry.weather[0]?.icon)}</span>
+                                    <span className="forecast-symbol"><WeatherIcon icon={day.entry.weather[0]?.icon} size={34} /></span>
                                     <p className="forecast-condition">{day.entry.weather[0]?.main || "Forecast"}</p>
                                     <div className="forecast-temps"><strong>{Math.round(day.high)}°</strong><span>{Math.round(day.low)}°</span></div>
                                 </article>
@@ -383,7 +407,7 @@ function App() {
 function DetailCard({ icon, label, value, note }) {
     return (
         <article className="detail-card">
-            <div className="detail-card-top"><span className="detail-icon" aria-hidden="true">{icon}</span><span className="detail-label">{label}</span></div>
+            <div className="detail-card-top"><span className="detail-icon"><UiIcon name={icon} size={15} /></span><span className="detail-label">{label}</span></div>
             <strong className="detail-value">{value}</strong>
             <span className="detail-note">{note}</span>
         </article>
