@@ -1,0 +1,8 @@
+{
+    "rewrites": [
+        {
+            "source": "/api/:path*",
+            "destination": "https://weather-app-three-sigma-46.vercel.app/api/:path*"
+        }
+    ]
+}
