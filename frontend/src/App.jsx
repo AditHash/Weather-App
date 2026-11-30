@@ -258,8 +258,12 @@ export default function App() {
 
     function useLocation() {
         setLocationError("");
-        if (!window.isSecureContext || !navigator.geolocation) {
-            setLocationError("Location requires HTTPS or localhost. You can search for a city instead.");
+        if (!window.isSecureContext) {
+            setLocationError("insecure-origin");
+            return;
+        }
+        if (!navigator.geolocation) {
+            setLocationError("Location is unavailable in this browser.");
             return;
         }
         setLocating(true);
@@ -301,7 +305,13 @@ export default function App() {
         <div className="shell">
             <aside className="desktop-sidebar"><Navigation active={page} /><SavedPlaces {...placeProps} /></aside>
             <main>
-                {locationError && <p className="panel inline-status" role="status">{locationError}</p>}
+                {locationError && <p className="panel inline-status" role="status">
+                    {locationError === "insecure-origin"
+                        ? import.meta.env.DEV
+                            ? <><a href={`http://127.0.0.1:${window.location.port}/`}>Open Skylark on this computer</a> to use GPS, or search for a city.</>
+                            : "Open Skylark over HTTPS to use GPS, or search for a city."
+                        : locationError}
+                </p>}
                 {page === "locations" ? <>
                     <h1 className="screen-title">Locations</h1>
                     <section className="panel mobile-search"><CitySearch onSelect={choose} />{locationButton}</section>
