@@ -71,6 +71,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .results button { display: grid; gap: 3px; width: 100%; border: 0; padding: 10px 13px; text-align: left; background: transparent; color: var(--primary); }
 .results button:hover, .results button:focus-visible { background: #edf4fc; }
 .results button span { color: var(--muted); font-size: .8rem; }
+.search-error { display: flex; align-items: center; justify-content: space-between; }
+.search-error button { width: auto; font-weight: 700; }
 
 .shell { display: grid; grid-template-columns: 238px minmax(0, 1fr); gap: 24px; width: min(1440px, 100%); margin: auto; padding: 24px 28px; }
 .desktop-sidebar { display: grid; gap: 24px; align-content: start; position: sticky; top: 94px; align-self: start; max-height: calc(100vh - 110px); overflow: auto; }

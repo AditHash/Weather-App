@@ -32,20 +32,43 @@ function CitySearch({ onSelect }) {
     const [query, setQuery] = useState("");
     const [search, setSearch] = useState({ loading: false, places: [], error: "" });
     const [open, setOpen] = useState(false);
+    const [searchAttempt, setSearchAttempt] = useState(0);
+    const searchInput = useRef(null);
     const value = query.trim();
 
     useEffect(() => {
         if (!open || value.length < 2) return undefined;
         const controller = new AbortController();
-        const timer = setTimeout(() => {
-            request("places", { q: value }, controller.signal)
-                .then((places) => setSearch({ loading: false, places, error: "" }))
-                .catch((error) => {
-                    if (!controller.signal.aborted) setSearch({ loading: false, places: [], error: error.message });
-                });
+        let timeout;
+        const debounce = setTimeout(async () => {
+            timeout = setTimeout(() => {
+                controller.abort();
+                setSearch({ loading: false, places: [], error: "City search took too long." });
+            }, 10000);
+            try {
+                const places = await request("places", { q: value }, controller.signal);
+                if (!Array.isArray(places)) throw new Error("Invalid city search response");
+                if (!controller.signal.aborted) setSearch({ loading: false, places, error: "" });
+            } catch {
+                if (!controller.signal.aborted) {
+                    setSearch({ loading: false, places: [], error: "Couldn’t search for cities." });
+                }
+            } finally {
+                clearTimeout(timeout);
+            }
         }, 250);
-        return () => { clearTimeout(timer); controller.abort(); };
-    }, [value, open]);
+        return () => {
+            clearTimeout(debounce);
+            clearTimeout(timeout);
+            controller.abort();
+        };
+    }, [value, open, searchAttempt]);
+
+    function retrySearch() {
+        searchInput.current.focus();
+        setSearch({ loading: true, places: [], error: "" });
+        setSearchAttempt((attempt) => attempt + 1);
+    }
 
     function select(place) {
         onSelect(place);
@@ -61,7 +84,7 @@ function CitySearch({ onSelect }) {
             if (search.places[0]) select(search.places[0]);
         }}>
             <Search size={18} />
-            <input aria-label="Search cities" placeholder="Search for a city" maxLength={100} value={query}
+            <input ref={searchInput} aria-label="Search cities" placeholder="Search for a city" maxLength={100} value={query}
                 onFocus={() => {
                     if (!open && value.length >= 2) setSearch({ loading: true, places: [], error: "" });
                     setOpen(true);
@@ -79,7 +102,8 @@ function CitySearch({ onSelect }) {
         </form>
         {open && value.length >= 2 && <div className="results">
             {search.loading ? <p role="status">Searching…</p>
-                : search.error ? <p role="status">{search.error}</p>
+                : search.error ? <div className="search-error"><p role="status">{search.error}</p>
+                    <button type="button" onClick={retrySearch}>Retry</button></div>
                 : search.places.length ? <ul>{search.places.map((place) => (
                     <li key={place.id}><button onClick={() => select(place)}><strong>{place.name}</strong><span>{placeLabel(place)}</span></button></li>
                 ))}</ul> : <p role="status">No cities found.</p>}
