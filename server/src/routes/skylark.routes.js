@@ -16,15 +16,27 @@ async function upstream(endpoint, params, ttl = 300_000) {
     if (cached?.expires > Date.now()) return cached.value;
     const value = (async () => {
         const response = await fetch(url, { signal: AbortSignal.timeout(9000) });
-        if (!response.ok) throw new Error(`Provider HTTP ${response.status}`);
+        if (!response.ok) {
+            const detail = (await response.text().catch(() => "")).slice(0, 200);
+            throw new Error(`Provider HTTP ${response.status} from ${url.host}: ${detail}`);
+        }
         return response.json();
     })();
     if (cache.size >= 300 && !cached) cache.delete(cache.keys().next().value);
-    cache.set(key, { value, expires: Date.now() + ttl });
+    cache.set(key, { value, expires: Date.now() + ttl, stale: cached?.stale });
     try {
-        return await value;
+        const data = await value;
+        if (cache.get(key)?.value === value) cache.get(key).stale = data;
+        return data;
     } catch (error) {
-        if (cache.get(key)?.value === value) cache.delete(key);
+        console.error(`[upstream] ${error.message}`);
+        // Keep serving the last good response when the provider fails or rate-limits us.
+        const stale = cache.get(key)?.stale;
+        if (cache.get(key)?.value === value) {
+            if (stale) cache.set(key, { value: Promise.resolve(stale), expires: Date.now() + 60_000, stale });
+            else cache.delete(key);
+        }
+        if (stale) return stale;
         throw error;
     }
 }

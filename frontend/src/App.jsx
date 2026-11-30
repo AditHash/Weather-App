@@ -162,7 +162,7 @@ function Preferences({ settings, onChange, alerts, available, permission, onPerm
     return <>
         <Advisories alerts={alerts} available={available} />
         <section className="panel preferences">
-            <div className="panel-heading"><h2>Weather alerts</h2></div>
+            <div className="panel-heading"><h2>Notify me about</h2></div>
             {[
                 ["storm", "Thunderstorms"], ["windAlert", "Strong winds"], ["rain", "Commute rain"]
             ].map(([key, label]) => <label className="preference-row" key={key}>

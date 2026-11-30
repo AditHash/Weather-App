@@ -121,6 +121,9 @@ main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 .weather-hero[data-scene="storm"] { background: linear-gradient(120deg, #1c2848, #3b486c); }
 .weather-hero[data-scene="snow"] { background: linear-gradient(115deg, #234f73, #55758b); }
 .weather-hero[data-scene="night"] { background: linear-gradient(125deg, #102240, #202c54 68%, #433d69); }
+.weather-hero[data-scene="cloudy"] { background: linear-gradient(110deg, #0f3d63, #3f6b8c 65%, #7a7d72); }
+.weather-hero[data-scene="cloudyNight"] { background: linear-gradient(125deg, #14263f, #2b3a58 68%, #48506a); }
+.weather-hero[data-scene="overcast"] { background: linear-gradient(115deg, #2c4458, #5a6e80); }
 .hero-content { position: relative; z-index: 1; padding: 24px; }
 .hero-top, .hero-reading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .hero-top { align-items: flex-start; }
@@ -135,13 +138,10 @@ main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 @keyframes icon-drift { 50% { transform: translateY(-7px); } }
 .hero-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 15px; color: #eaf1fb; margin-top: 13px; font-size: .84rem; }
 .hero-meta span { display: inline-flex; align-items: center; gap: 5px; }
-.effects-preview { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 19px; }
-.effects-preview button { border: 1px solid #ffffff43; border-radius: 20px; color: white; background: #00274755; padding: 5px 10px; font-size: .72rem; }
-.effects-preview [aria-pressed="true"] { background: #ffead0; border-color: #ffead0; color: #633800; }
 
 .atmosphere { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: .8; }
 .atmosphere i { position: absolute; left: var(--x); top: var(--y); animation-delay: var(--delay); }
-.fx-cloudy i:nth-child(-n+5), .fx-overcast i:nth-child(-n+5), .fx-fog i:nth-child(-n+5) {
+.fx-cloudy i:nth-child(-n+5), .fx-cloudyNight i:nth-child(-n+5), .fx-overcast i:nth-child(-n+5), .fx-fog i:nth-child(-n+5) {
     width: 52%; height: 30%; border-radius: 100%; background: #d5edff33; filter: blur(23px); animation: sky-drift 12s var(--delay) ease-in-out infinite alternate;
 }
 .fx-fog i:nth-child(-n+5) { width: 95%; height: 19%; background: #eef6ff66; filter: blur(18px); animation-duration: 8s; }

@@ -1,8 +1,9 @@
-import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
 
 export const conditions = {
     sunny: { label: "Sunny", Icon: Sun },
     cloudy: { label: "Partly cloudy", Icon: CloudSun },
+    cloudyNight: { label: "Partly cloudy", Icon: CloudMoon },
     overcast: { label: "Overcast", Icon: Cloud },
     drizzle: { label: "Drizzle", Icon: CloudDrizzle },
     rain: { label: "Rain", Icon: CloudRain },
@@ -15,15 +16,16 @@ export const conditions = {
 
 export function conditionFor(code, day = 1) {
     if (code === 0) return day ? "sunny" : "night";
-    if (code === 1 || code === 2) return "cloudy";
+    if (code === 1 || code === 2) return day ? "cloudy" : "cloudyNight";
     if (code === 3) return "overcast";
     if ([45, 48].includes(code)) return "fog";
-    if ([51, 53, 55, 56, 57].includes(code)) return "drizzle";
-    if ([66, 67].includes(code)) return "freezingRain";
+    if ([51, 53, 55].includes(code)) return "drizzle";
+    if ([56, 57, 66, 67].includes(code)) return "freezingRain";
     if ([61, 63, 65, 80, 81, 82].includes(code)) return "rain";
     if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
     if ([95, 96, 99].includes(code)) return "storm";
-    return day ? "cloudy" : "night";
+    // Unknown or missing code: neutral sky rather than guessing sun or moon.
+    return "overcast";
 }
 
 export function conditionNameFor(code, day = 1) {

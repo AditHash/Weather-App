@@ -20,8 +20,7 @@ function Atmosphere({ condition }) {
 
 export function WeatherHero({ place, data, settings, saved, onSave }) {
     const { current, daily, timezone } = data;
-    const actual = conditionFor(current.weather_code, current.is_day);
-    const scene = actual;
+    const scene = conditionFor(current.weather_code, current.is_day);
     const unit = settings.temperature;
     return <section className="weather-hero" data-scene={scene} aria-label="Current weather">
         {settings.effects && <Atmosphere condition={scene} />}
