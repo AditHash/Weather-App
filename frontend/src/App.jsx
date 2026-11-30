@@ -2,10 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import { Bell, BellRing, CloudSun, Crosshair, MapPin, Radar as RadarIcon, Search, X } from "lucide-react";
 import { DailyForecast, getAdvisories, HourlyForecast, Metrics, OutdoorWindows, WeatherHero, WeatherIcon } from "./Forecast.jsx";
 import Radar from "./Radar.jsx";
-import { conditionFor, degrees, locateCity, readStorage, request, saveStorage } from "./weather.js";
+import { conditionFor, degrees, forgetGps, locateCity, readStorage, request, saveStorage } from "./weather.js";
 
 const home = { id: "5391959", name: "San Francisco", region: "California", country: "United States", latitude: 37.7749, longitude: -122.4194 };
 const defaults = { temperature: "C", wind: "km/h", effects: true, rain: true, windAlert: true, storm: true };
+
+function approximateLocation(place) {
+    if (!place.current) return place;
+    const latitude = Number(place.latitude.toFixed(2));
+    const longitude = Number(place.longitude.toFixed(2));
+    return { ...place, id: `gps:${latitude.toFixed(2)},${longitude.toFixed(2)}`, latitude, longitude };
+}
 const pages = [
     { id: "home", label: "Home", Icon: CloudSun },
     { id: "forecast", label: "Forecast", Icon: RadarIcon },
@@ -181,8 +188,11 @@ function Preferences({ settings, onChange, alerts, available, permission, onPerm
 
 export default function App() {
     const [page, setPage] = useState(activePage);
-    const [place, setPlace] = useState(() => readStorage("place", home));
-    const [places, setPlaces] = useState(() => readStorage("locations", [home]));
+    const [place, setPlace] = useState(() => approximateLocation(readStorage("place", home)));
+    const [places, setPlaces] = useState(() => {
+        const entries = readStorage("locations", [home]).map(approximateLocation);
+        return [...new Map(entries.map((entry) => [entry.id, entry])).values()];
+    });
     const [settings, setSettings] = useState(() => ({ ...defaults, ...readStorage("preferences", {}) }));
     const [weather, setWeather] = useState(null);
     const [readings, setReadings] = useState({});
@@ -190,6 +200,7 @@ export default function App() {
     const [locationError, setLocationError] = useState("");
     const [locating, setLocating] = useState(false);
     const locationAttempt = useRef(0);
+    const locationDialog = useRef(null);
     const [reload, setReload] = useState(0);
     const [wide, setWide] = useState(() => matchMedia("(min-width: 1080px)").matches);
     const [permission, setPermission] = useState(() => typeof Notification === "undefined" ? "unavailable" : Notification.permission);
@@ -197,6 +208,10 @@ export default function App() {
     useEffect(() => {
         saveStorage("locations", places);
     }, [places]);
+
+    useEffect(() => {
+        saveStorage("place", place);
+    }, [place]);
 
     useEffect(() => {
         const update = () => { setPage(activePage()); window.scrollTo(0, 0); };
@@ -283,7 +298,6 @@ export default function App() {
         setLocating(false);
         setPlace(place);
         setLocationError("");
-        saveStorage("place", place);
         window.location.hash = "home";
     }
 
@@ -297,23 +311,38 @@ export default function App() {
             setLocationError("Location is unavailable in this browser.");
             return;
         }
+        if (!readStorage("locationDisclosure", false)) {
+            locationDialog.current.showModal();
+            return;
+        }
+        requestLocation();
+    }
+
+    function requestLocation() {
         setLocating(true);
         const attempt = ++locationAttempt.current;
         navigator.geolocation.getCurrentPosition(async ({ coords }) => {
             if (attempt !== locationAttempt.current) return;
-            const { latitude, longitude } = coords;
-            const id = `gps:${latitude.toFixed(3)},${longitude.toFixed(3)}`;
-            const locality = await locateCity(latitude, longitude).catch(() => null);
+            const next = approximateLocation({ current: true, latitude: coords.latitude, longitude: coords.longitude });
+            const locality = await locateCity(next.latitude, next.longitude).catch(() => null);
             if (attempt !== locationAttempt.current) return;
-            const knownName = place.id === id ? place.name : "Current location";
-            const next = { id, name: knownName, current: true, latitude, longitude, ...locality };
-            if (locality) setPlaces((saved) => saved.map((entry) => entry.id === id ? { ...entry, ...locality } : entry));
-            choose(next);
+            const previous = place.id === next.id ? place : { name: "Current location" };
+            if (locality) setPlaces((saved) => saved.map((entry) => entry.id === next.id ? { ...entry, ...locality } : entry));
+            choose({ ...previous, ...next, ...locality });
         }, (error) => {
             if (attempt !== locationAttempt.current) return;
             setLocating(false);
             setLocationError(error.code === 1 ? "Location access denied." : "Couldn’t determine your location.");
         }, { timeout: 10_000, maximumAge: 60_000 });
+    }
+
+    function clearLocation() {
+        locationAttempt.current += 1;
+        setLocating(false);
+        setLocationError("");
+        forgetGps();
+        setPlaces((saved) => saved.filter((entry) => !entry.current));
+        if (place.current) setPlace(home);
     }
 
     function removePlace(id) {
@@ -328,6 +357,18 @@ export default function App() {
     </button>;
 
     return <>
+        <dialog className="location-dialog" ref={locationDialog} aria-labelledby="location-dialog-title" aria-describedby="location-dialog-detail">
+            <h2 id="location-dialog-title">Use your location?</h2>
+            <p id="location-dialog-detail">Skylark shares your approximate location with weather and map providers and BigDataCloud for the place name. Clear it anytime in Preferences.</p>
+            <form method="dialog">
+                <button className="location-button" autoFocus>Cancel</button>
+                <button className="primary-button" type="button" onClick={() => {
+                    saveStorage("locationDisclosure", true);
+                    locationDialog.current.close();
+                    requestLocation();
+                }}>Continue</button>
+            </form>
+        </dialog>
         <header className="app-header">
             <div className="header-inner">
                 <a className="brand" href="#home"><span><CloudSun size={23} /></span>Skylark</a>
@@ -360,6 +401,14 @@ export default function App() {
                             setSettings(next);
                             saveStorage("preferences", next);
                         }} />
+                    <section className="panel preferences">
+                        <div className="panel-heading"><h2>Location privacy</h2></div>
+                        <div className="preference-row">
+                            <span>Locations from GPS</span>
+                            <button className="location-button" disabled={!locating && !place.current && !places.some((entry) => entry.current)}
+                                onClick={clearLocation}>Clear GPS location</button>
+                        </div>
+                    </section>
                 </> : <>
                     {page === "forecast" && <h1 className="screen-title">{place.name} forecast</h1>}
                     {weatherError && <p className="panel inline-status" role="status">{weatherError} <button onClick={() => setReload(reload + 1)}>Retry</button></p>}

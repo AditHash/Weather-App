@@ -78,3 +78,14 @@ export function saveStorage(key, value) {
         // The session still works when browser storage is disabled.
     }
 }
+
+export function forgetGps() {
+    try {
+        localStorage.removeItem("skylark:locationDisclosure");
+        Object.keys(localStorage)
+            .filter((key) => key.startsWith("skylark:notice:gps:"))
+            .forEach((key) => localStorage.removeItem(key));
+    } catch {
+        // Browser storage can be unavailable.
+    }
+}

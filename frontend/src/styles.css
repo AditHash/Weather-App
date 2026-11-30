@@ -202,6 +202,11 @@ main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 .preference-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
 .preference-row small { display: block; color: var(--muted); }
 footer { display: flex; flex-wrap: wrap; gap: 13px; padding: 4px 0; font-size: .75rem; color: var(--muted); }
+.location-dialog { width: min(440px, calc(100% - 32px)); padding: 22px; border: 1px solid var(--border); border-radius: 14px; color: inherit; }
+.location-dialog::backdrop { background: #17243e80; }
+.location-dialog h2 { color: var(--primary); font: 750 1.2rem var(--display); }
+.location-dialog p { margin: 10px 0 18px; line-height: 1.5; }
+.location-dialog form { display: flex; justify-content: flex-end; gap: 8px; }
 
 @media (max-width: 1079px) {
     .shell { grid-template-columns: minmax(0, 1fr); width: min(900px, 100%); padding-bottom: 94px; }
