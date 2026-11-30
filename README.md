@@ -2,8 +2,6 @@
 
 React and Express dashboard for current conditions, hourly weather, ten-day forecasts, saved cities, and radar.
 
-![Skylark dashboard showing San Francisco weather, forecast, and radar](assets/skylark-dashboard.png)
-
 ## Run locally
 
 Use Node.js 22.12+ and run these commands in separate terminals.
