@@ -1,14 +1,56 @@
-# Weather App — React + Node Learning Lab
+# Weatherline
 
-This repository is for learning **JavaScript, React, and basic Node.js/Express** by building a weather application step by step.
+A responsive weather dashboard built with React, Vite, Express, and OpenWeather. Search for a city, view current conditions and a five-day forecast, use autocomplete suggestions, and save favorite places in your browser.
 
-**Learning rule:** The human writes the application code. Coding agents teach, give hints, and review rather than building the app for the learner.
+## Requirements
 
-## Roadmap
-1. JavaScript fundamentals: variables, objects, arrays, functions, modules, promises, and fetch.
-2. HTML/CSS basics: semantic elements, forms, box model, and Flexbox.
-3. React basics: JSX, components, props, state, events, conditional rendering, lists, and effects.
-4. Live weather: API requests, loading/error handling, and forecast cards.
-5. Node.js + Express: endpoints, middleware, validation, CORS, and errors.
+- Node.js 20.19+ or 22.12+
+- An OpenWeather API key with access to geocoding, current weather, and five-day forecast endpoints
 
-Start by reading [AGENTS.md](AGENTS.md), [Claude Code guidance](CLAUDE.md), and the [first exercise](tasks/01-first-weather-card.md). Track progress in [docs/PROGRESS.md](docs/PROGRESS.md). We will use React + Vite with JavaScript and plain CSS. Add backend only after React foundations.
+The API key stays on the server. Do not add it to frontend environment variables.
+
+## Run the backend
+
+```bash
+cd server
+cp .env.example .env
+```
+
+Add your OpenWeather key to `server/.env`, then run:
+
+```bash
+npm install
+npm run dev
+```
+
+The API listens on `http://localhost:3000` by default.
+
+## Run the frontend
+
+In a second terminal:
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (by default `http://localhost:5173`). The backend CORS policy allows that origin.
+
+## API routes
+
+- `GET /api/cities?q=Lon` — up to five matching cities
+- `GET /api/weather?city=London` — normalized current conditions
+- `GET /api/forecast?city=London` — five-day forecast entries at three-hour intervals
+
+The frontend groups forecast entries into daily cards using the selected city's timezone.
+
+## Production build
+
+```bash
+cd frontend
+npm run build
+```
+
+The generated static site is written to `frontend/dist/`.
