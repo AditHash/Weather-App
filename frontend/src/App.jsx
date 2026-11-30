@@ -227,21 +227,12 @@ function App() {
                     <span className="brand-mark" aria-hidden="true">w</span>
                     <span>weatherline</span>
                 </a>
-                <div className="topbar-note"><span className="status-dot" /> Live conditions</div>
             </header>
 
             <main id="top" className="page-content">
-                <section className="intro-row">
-                    <div>
-                        <p className="eyebrow">YOUR DAY, IN CLEARER VIEW</p>
-                        <h1>Weather, without<br />the guesswork.</h1>
-                    </div>
-                    <p className="intro-copy">A thoughtful look at what’s happening outside, wherever you are.</p>
-                </section>
-
                 <section className="search-panel" aria-label="Search for a city">
                     <form className="search-form" onSubmit={handleSubmit}>
-                        <label className="search-label" htmlFor="city-search">Find a place</label>
+                        <label className="search-label" htmlFor="city-search">City</label>
                         <div className="search-control">
                             <span className="search-icon"><UiIcon name="search" size={18} /></span>
                             <input
@@ -278,7 +269,6 @@ function App() {
                         )}
                         {suggestionError && <p className="suggestion-error">{suggestionError}</p>}
                     </form>
-                    <div className="search-hint"><span>↵</span> Search by city name</div>
                 </section>
 
                 {favorites.length > 0 && (
@@ -312,7 +302,7 @@ function App() {
                                     <div className="location-line">
                                         <span className="location-icon"><UiIcon name="pin" size={19} /></span>
                                         <div>
-                                            <h2>{weather.city}</h2>
+                                            <h1>{weather.city}</h1>
                                             <p>{weather.country} <span className="location-separator">·</span> Current weather</p>
                                         </div>
                                     </div>
@@ -325,17 +315,13 @@ function App() {
                                         >
                                             {favorites.includes(activeCity) ? "★ Saved" : "☆ Save place"}
                                         </button>
-                                        <span className="live-pill"><span className="status-dot" /> NOW</span>
                                     </div>
                                 </div>
                                 <div className="temperature-row">
                                     <div className="temperature">{Math.round(weather.temperature)}<span>°</span></div>
                                     <div className="condition-block">
                                         <span className="condition-symbol"><WeatherIcon icon={weather.icon} size={48} /></span>
-                                        <div>
-                                            <p className="condition-name">{weather.condition}</p>
-                                            <p className="condition-description">{weather.description}</p>
-                                        </div>
+                                        <p className="condition-name">{weather.description || weather.condition}</p>
                                     </div>
                                 </div>
                                 <p className="feels-line">Feels like {Math.round(weather.feelsLike)}° <span>·</span> H {Math.round(weather.tempMax)}° <span>·</span> L {Math.round(weather.tempMin)}°</p>
@@ -356,25 +342,9 @@ function App() {
                     ) : null}
                 </section>
 
-                {weather && (
-                    <section className="details-section" aria-label="Weather details">
-                        <div className="section-heading">
-                            <div><p className="eyebrow">AT A GLANCE</p><h2>Today’s details</h2></div>
-                            <span className="section-caption">A few things worth knowing</span>
-                        </div>
-                        <div className="detail-grid">
-                            <DetailCard icon="humidity" label="Humidity" value={`${weather.humidity}%`} note="Moisture in the air" />
-                            <DetailCard icon="wind" label="Wind" value={`${weather.windSpeed} m/s`} note={`${weather.windDirection ?? "—"}° direction`} />
-                            <DetailCard icon="visibility" label="Visibility" value={`${(weather.visibility / 1000).toFixed(1)} km`} note="Horizontal range" />
-                            <DetailCard icon="pressure" label="Pressure" value={`${weather.pressure} hPa`} note={`${weather.cloudCoverage}% cloud cover`} />
-                        </div>
-                    </section>
-                )}
-
                 <section className="forecast-section" aria-label="Five-day forecast">
                     <div className="section-heading">
-                        <div><p className="eyebrow">LOOKING AHEAD</p><h2>Five-day forecast</h2></div>
-                        <span className="section-caption">Three-hour readings, grouped by day</span>
+                        <h2>Five-day forecast</h2>
                     </div>
                     {forecastError && <p className="forecast-message">{forecastError}</p>}
                     {loading && !forecast.length ? (
@@ -394,10 +364,23 @@ function App() {
                         <div className="forecast-loading">Search for a city to load its forecast.</div>
                     )}
                 </section>
+
+                {weather && (
+                    <section className="details-section" aria-label="Weather details">
+                        <div className="section-heading">
+                            <h2>Weather details</h2>
+                        </div>
+                        <div className="detail-grid">
+                            <DetailCard icon="humidity" label="Humidity" value={`${weather.humidity}%`} />
+                            <DetailCard icon="wind" label="Wind" value={`${weather.windSpeed} m/s`} note={`${weather.windDirection ?? "—"}° direction`} />
+                            <DetailCard icon="visibility" label="Visibility" value={`${(weather.visibility / 1000).toFixed(1)} km`} />
+                            <DetailCard icon="pressure" label="Pressure" value={`${weather.pressure} hPa`} note={`${weather.cloudCoverage}% cloud cover`} />
+                        </div>
+                    </section>
+                )}
             </main>
 
             <footer className="footer">
-                <span>weatherline <span className="footer-dot">·</span> A little more prepared.</span>
                 <span>Weather data provided by OpenWeather</span>
             </footer>
         </div>
@@ -409,7 +392,7 @@ function DetailCard({ icon, label, value, note }) {
         <article className="detail-card">
             <div className="detail-card-top"><span className="detail-icon"><UiIcon name={icon} size={15} /></span><span className="detail-label">{label}</span></div>
             <strong className="detail-value">{value}</strong>
-            <span className="detail-note">{note}</span>
+            {note && <span className="detail-note">{note}</span>}
         </article>
     );
 }
