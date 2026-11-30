@@ -3,6 +3,7 @@ import dotenv from "dotenv";
 import morgan from "morgan";
 import logger from "./utils/logger.js";
 import weatherRouter from "./routes/weather.routes.js";
+import forecastRouter from "./routes/forecast.routes.js";
 
 dotenv.config();
 
@@ -19,6 +20,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api", weatherRouter);
+app.use("/api", forecastRouter);
 
 // Start server
 app.listen(PORT, () => {

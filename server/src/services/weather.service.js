@@ -63,3 +63,27 @@ export async function getWeatherByCity(city) {
         timezone: data.timezone
     };
 }
+
+export async function getForecastByCity(city) {
+    const locations = await getCoordinates(city);
+
+    if (locations.length === 0) {
+        return null;
+    }
+
+    const location = locations[0];
+    const response = await axios.get(
+        "https://api.openweathermap.org/data/2.5/forecast",
+        {
+            params: {
+                lat: location.lat,
+                lon: location.lon,
+                appid: process.env.OPENWEATHER_API_KEY,
+                units: "metric"
+            },
+            timeout: 5000
+        }
+    );
+
+    return response.data.list;
+}
