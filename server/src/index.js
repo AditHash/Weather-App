@@ -4,6 +4,8 @@ import axios from "axios";
 import morgan from "morgan";
 import logger from "./utils/logger.js";
 
+import { getCoordinates } from "./services/weather.service.js";
+
 dotenv.config();
 
 const app = express();
@@ -18,22 +20,6 @@ app.use(morgan("dev"));
 app.get("/", (req, res) => {
     res.json({ message: "Welcome to Weather API" });
 });
-
-async function getCoordinates(city) {
-    const response = await axios.get(
-        "https://api.openweathermap.org/geo/1.0/direct",
-        {
-            params: {
-                q: city,
-                limit: 1,
-                appid: API_KEY
-            },
-            timeout: 5000
-        }
-    );
-
-    return response.data;
-}
 
 app.get("/api/weather", async (req, res) => {
     const { city } = req.query;
