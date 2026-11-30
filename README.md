@@ -36,7 +36,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (by default `http://localhost:5173`). The backend CORS policy allows that origin.
+Open the local URL printed by Vite (by default `http://localhost:5173`). Vite proxies `/api` requests to the backend, including when you open the WSL network URL.
 
 ## API routes
 
