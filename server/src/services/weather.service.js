@@ -1,12 +1,12 @@
 import axios from "axios";
 
-export async function getCoordinates(city) {
+export async function getCoordinates(city, limit = 1) {
     const response = await axios.get(
         "https://api.openweathermap.org/geo/1.0/direct",
         {
             params: {
                 q: city,
-                limit: 1,
+                limit,
                 appid: process.env.OPENWEATHER_API_KEY
             },
             timeout: 5000
@@ -14,6 +14,18 @@ export async function getCoordinates(city) {
     );
 
     return response.data;
+}
+
+export async function getCitySuggestions(query) {
+    const locations = await getCoordinates(query, 5);
+
+    return locations.map((location) => ({
+        name: location.name,
+        state: location.state ?? "",
+        country: location.country,
+        latitude: location.lat,
+        longitude: location.lon
+    }));
 }
 
 export async function getWeatherByCity(city) {
