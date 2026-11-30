@@ -115,6 +115,8 @@ main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 }
 .weather-hero[data-scene="sunny"] { background: linear-gradient(105deg, #00355f, #326c92 65%, #8b6e42); }
 .weather-hero[data-scene="rain"] { background: linear-gradient(120deg, #19384e, #3a5b73); }
+.weather-hero[data-scene="drizzle"] { background: linear-gradient(120deg, #29465c, #58738b); }
+.weather-hero[data-scene="freezingRain"] { background: linear-gradient(120deg, #29445e, #7896ad); }
 .weather-hero[data-scene="fog"] { background: linear-gradient(115deg, #29485d, #4d657a); }
 .weather-hero[data-scene="storm"] { background: linear-gradient(120deg, #1c2848, #3b486c); }
 .weather-hero[data-scene="snow"] { background: linear-gradient(115deg, #234f73, #55758b); }
@@ -151,7 +153,9 @@ main { min-width: 0; display: grid; align-content: start; gap: 16px; }
 }
 .fx-sunny::after { content: ""; position: absolute; top: -100px; right: -100px; width: 260px; height: 260px; background: radial-gradient(#ffe3a69c, transparent 70%); }
 @keyframes rotate-sun { to { transform: rotate(360deg); } }
-.fx-rain i, .fx-storm i { top: -35px; width: 2px; height: 36px; background: linear-gradient(transparent, #c8eaffb0); animation: rain-fall calc(1s + var(--speed) * .12s) var(--delay) linear infinite; }
+.fx-rain i, .fx-drizzle i, .fx-freezingRain i, .fx-storm i { top: -35px; width: 2px; height: 36px; background: linear-gradient(transparent, #c8eaffb0); animation: rain-fall calc(1s + var(--speed) * .12s) var(--delay) linear infinite; }
+.fx-drizzle i { opacity: .45; animation-duration: calc(1.8s + var(--speed) * .18s); }
+.fx-freezingRain i { background: linear-gradient(transparent, #e0f5ff); filter: drop-shadow(0 0 2px #d8f3ff); }
 @keyframes rain-fall { to { transform: translate(-90px, 420px) rotate(13deg); } }
 .fx-storm i:nth-child(3n) { width: 100px; height: 1px; top: var(--y); background: #e4edff80; animation: gust 1.5s var(--delay) linear infinite; }
 @keyframes gust { from { transform: translateX(-70vw); opacity: 0; } 50% { opacity: 1; } to { transform: translateX(65vw); opacity: 0; } }

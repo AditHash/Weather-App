@@ -1,10 +1,12 @@
-import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
+import { Cloud, CloudDrizzle, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Moon, Sun } from "lucide-react";
 
 export const conditions = {
     sunny: { label: "Sunny", Icon: Sun },
     cloudy: { label: "Partly cloudy", Icon: CloudSun },
     overcast: { label: "Overcast", Icon: Cloud },
+    drizzle: { label: "Drizzle", Icon: CloudDrizzle },
     rain: { label: "Rain", Icon: CloudRain },
+    freezingRain: { label: "Freezing rain", Icon: CloudSnow },
     fog: { label: "Fog", Icon: CloudFog },
     storm: { label: "Thunderstorms", Icon: CloudLightning },
     snow: { label: "Snow", Icon: CloudSnow },
@@ -12,13 +14,29 @@ export const conditions = {
 };
 
 export function conditionFor(code, day = 1) {
-    if (code >= 95) return "storm";
-    if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
-    if (code >= 51) return "rain";
-    if (code >= 45) return "fog";
+    if (code === 0) return day ? "sunny" : "night";
+    if (code === 1 || code === 2) return "cloudy";
     if (code === 3) return "overcast";
-    if (code > 0) return "cloudy";
-    return day ? "sunny" : "night";
+    if ([45, 48].includes(code)) return "fog";
+    if ([51, 53, 55, 56, 57].includes(code)) return "drizzle";
+    if ([66, 67].includes(code)) return "freezingRain";
+    if ([61, 63, 65, 80, 81, 82].includes(code)) return "rain";
+    if ([71, 73, 75, 77, 85, 86].includes(code)) return "snow";
+    if ([95, 96, 99].includes(code)) return "storm";
+    return day ? "cloudy" : "night";
+}
+
+export function conditionNameFor(code, day = 1) {
+    const labels = {
+        0: day ? "Clear sky" : "Clear night", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast",
+        45: "Fog", 48: "Rime fog", 51: "Light drizzle", 53: "Drizzle", 55: "Dense drizzle",
+        56: "Light freezing drizzle", 57: "Dense freezing drizzle", 61: "Light rain", 63: "Rain",
+        65: "Heavy rain", 66: "Light freezing rain", 67: "Heavy freezing rain", 71: "Light snow",
+        73: "Snow", 75: "Heavy snow", 77: "Snow grains", 80: "Rain showers", 81: "Heavy rain showers",
+        82: "Violent rain showers", 85: "Snow showers", 86: "Heavy snow showers",
+        95: "Thunderstorm", 96: "Thunderstorm with hail", 99: "Severe thunderstorm with hail"
+    };
+    return labels[code] || conditions[conditionFor(code, day)].label;
 }
 
 export function degrees(value, unit) {

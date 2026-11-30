@@ -1,11 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { ArrowDown, ArrowUp, CalendarDays, Clock3, Compass, Droplets, Eye, Gauge, MapPin, Star, Sun, Sunrise, Sunset, Wind } from "lucide-react";
-import { conditionFor, conditions, degrees, localTime, wind } from "./weather.js";
-
-const previews = [
-    ["cloudy", "Cloudy"], ["sunny", "Sunny"], ["rain", "Rain"], ["fog", "Fog"],
-    ["storm", "Storm"], ["snow", "Snow"], ["night", "Night"]
-];
+import { conditionFor, conditionNameFor, conditions, degrees, localTime, wind } from "./weather.js";
 
 export function WeatherIcon({ condition, size = 28 }) {
     const { Icon, label } = conditions[condition];
@@ -24,10 +19,9 @@ function Atmosphere({ condition }) {
 }
 
 export function WeatherHero({ place, data, settings, saved, onSave }) {
-    const [preview, setPreview] = useState("");
     const { current, daily, timezone } = data;
     const actual = conditionFor(current.weather_code, current.is_day);
-    const scene = preview || actual;
+    const scene = actual;
     const unit = settings.temperature;
     return <section className="weather-hero" data-scene={scene} aria-label="Current weather">
         {settings.effects && <Atmosphere condition={scene} />}
@@ -41,7 +35,7 @@ export function WeatherHero({ place, data, settings, saved, onSave }) {
             </div>
             <div className="hero-reading">
                 <div><div className="hero-temperature">{degrees(current.temperature_2m, unit)}<span>{unit}</span></div>
-                    <p className="hero-condition">{conditions[actual].label}</p></div>
+                    <p className="hero-condition">{conditionNameFor(current.weather_code, current.is_day)}</p></div>
                 <WeatherIcon condition={scene} size={94} />
             </div>
             <div className="hero-meta">
@@ -50,10 +44,6 @@ export function WeatherHero({ place, data, settings, saved, onSave }) {
                 <span><ArrowDown size={14} /> {degrees(daily.temperature_2m_min[0], unit)}</span>
                 <span>{localTime(current.time, timezone)}</span>
             </div>
-            {settings.effects && <div className="effects-preview" role="group" aria-label="Preview weather effects">
-                <button aria-pressed={!preview} onClick={() => setPreview("")}>Live</button>
-                {previews.map(([key, label]) => <button key={key} aria-pressed={preview === key} onClick={() => setPreview(key)}>{label}</button>)}
-            </div>}
         </div>
     </section>;
 }
